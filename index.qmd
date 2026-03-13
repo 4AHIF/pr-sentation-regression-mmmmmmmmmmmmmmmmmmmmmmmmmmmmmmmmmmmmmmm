@@ -1,0 +1,244 @@
+---
+title: "Regularisierung (Ridge & Lasso)"
+subtitle: "Modellkomplexität kontrollieren und Overfitting vermeiden"
+author: "Gruppe 4"
+format: 
+  revealjs:
+    theme: default
+    css: styles.css
+    transition: fade
+    transition-speed: slow
+    background-transition: fade
+    slide-number: true
+    width: 1280
+    height: 720
+    auto-animate: true
+    auto-animate-easing: ease-in-out
+    auto-animate-duration: 0.8
+    highlight-style: github
+jupyter: regularisierung
+execute:
+  echo: true
+  eval: true
+---
+
+## Was ist Regularisierung?
+
+Oft neigen Machine-Learning-Modelle dazu, nicht nur die eigentlichen Muster, sondern auch das Rauschen in den Trainingsdaten auswendig zu lernen (**Overfitting**).
+
+- **Das Problem:** Ein zu komplexes Modell mit extrem großen Koeffizienten, das nicht gut auf neue Daten generalisiert.
+- **Die Lösung:** *Regularisierung*. Wir **bestrafen große Koeffizienten** mathematisch in der Loss-Funktion.
+
+<div class="info-box">
+  💡 **Ziel:** Das Modell wird "einfacher" gezwungen. Weniger Komplexität führt zu einer besseren Generalisierung auf neuen, ungesehenen Daten.
+</div>
+
+---
+
+## Ridge & Lasso im Überblick {.smaller}
+
+Zwei der wichtigsten Methoden für die Regularisierung von linearen Modellen:
+
+**Ridge Regression (L2-Regularisierung)**
+- Bestraft das *Quadrat* der Koeffizienten.
+- Hält alle Features im Modell, aber schrumpft unwichtige gegen null.
+- Ideal, wenn viele Features einen gewissen Einfluss haben.
+
+**Lasso Regression (L1-Regularisierung)**
+- Bestraft den *Betrag* der Koeffizienten.
+- Kann Koeffizienten **exakt auf 0** setzen (Feature Selection).
+- Ideal, wenn wir annehmen, dass nur wenige Features wirklich relevant sind.
+
+---
+
+## Anwendungsfälle aus der Praxis {.smaller}
+
+Wo macht Regularisierung besonders viel Sinn?
+
+- **Analyse von Gendaten (Bioinformatik):** 
+  Oft haben wir Tausende von Genen (Features), aber nur sehr wenige Patienten (Samples). Ohne Regularisierung (insbesondere Lasso) würde jedes Modell extrem overfitten. Lasso wählt die wichtigsten Gene aus.
+  
+- **Hochdimensionale Marketingdaten:** 
+  Wenn hunderte Variablen über Kunden gesammelt werden (Klickverhalten, Demografie, Historie), hilft Ridge, stabile Vorhersagen zu treffen, ohne dass hochkorrelierte Features das Modell zerstören.
+
+---
+
+## Overfitting vs. Regularisierung – Live Demo {.smaller}
+
+```{python}
+#| echo: false
+#| fig-align: center
+import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.preprocessing import PolynomialFeatures
+from sklearn.linear_model import Ridge
+from sklearn.pipeline import make_pipeline
+
+np.random.seed(42)
+n = 20
+X = np.sort(np.random.uniform(0, 1, n))
+y = np.sin(2 * np.pi * X) + np.random.normal(0, 0.3, n)
+X_plot = np.linspace(0, 1, 300)
+
+fig, axes = plt.subplots(1, 3, figsize=(14, 4))
+configs = [
+    ("Underfitting (Grad 1)", 1, 0),
+    ("Overfitting (Grad 15, α=0)", 15, 0),
+    ("Mit Ridge (Grad 15, α=0.1)", 15, 0.1),
+]
+
+for ax, (title, degree, alpha) in zip(axes, configs):
+    model = make_pipeline(PolynomialFeatures(degree), Ridge(alpha=alpha))
+    model.fit(X.reshape(-1, 1), y)
+    y_plot = model.predict(X_plot.reshape(-1, 1))
+    
+    ax.scatter(X, y, color="#1a73e8", s=40, zorder=5, edgecolors="white", linewidth=0.5)
+    ax.plot(X_plot, y_plot, color="#ea4335", linewidth=2.5)
+    ax.plot(X_plot, np.sin(2 * np.pi * X_plot), color="#34a853", linewidth=1.5, linestyle="--", alpha=0.6, label="Wahrer Verlauf")
+    ax.set_title(title, fontsize=13, fontweight="bold", color="#202124")
+    ax.set_ylim(-2, 2)
+    ax.legend(fontsize=8)
+    ax.tick_params(labelsize=8)
+
+plt.tight_layout()
+plt.show()
+```
+
+<div class="info-box">
+  🔍 **Links:** Zu einfach. **Mitte:** Lernt jeden Datenpunkt auswendig. **Rechts:** Ridge findet die Balance.
+</div>
+
+---
+
+## Koeffizienten-Pfade: Ridge vs. Lasso {.smaller}
+
+```{python}
+#| echo: false
+#| fig-align: center
+from sklearn.linear_model import Ridge, Lasso
+
+np.random.seed(0)
+n_samples, n_features = 50, 10
+X = np.random.randn(n_samples, n_features)
+true_coefs = np.array([5, -3, 0, 0, 2, 0, 0, -1, 0, 0])
+y = X @ true_coefs + np.random.normal(0, 0.5, n_samples)
+
+alphas = np.logspace(-2, 3, 80)
+fig, axes = plt.subplots(1, 2, figsize=(14, 4.5))
+colors = plt.cm.tab10(np.linspace(0, 1, n_features))
+
+for ax, (Model, name) in zip(axes, [(Ridge, "Ridge (L2)"), (Lasso, "Lasso (L1)")]):
+    coefs = []
+    for a in alphas:
+        model = Model(alpha=a, max_iter=10000)
+        model.fit(X, y)
+        coefs.append(model.coef_)
+    coefs = np.array(coefs)
+    
+    for i in range(n_features):
+        ax.plot(alphas, coefs[:, i], color=colors[i], linewidth=2, label=f"Feature {i+1}")
+    
+    ax.set_xscale("log")
+    ax.set_xlabel("Alpha (Bestrafungsstärke)", fontsize=11)
+    ax.set_ylabel("Koeffizient", fontsize=11)
+    ax.set_title(name, fontsize=14, fontweight="bold", color="#202124")
+    ax.axhline(y=0, color="#5f6368", linewidth=0.8, linestyle="--")
+    ax.legend(fontsize=7, ncol=2, loc="upper right")
+    ax.tick_params(labelsize=9)
+
+plt.tight_layout()
+plt.show()
+```
+
+<div class="info-box">
+  📊 **Ridge** schrumpft alle Koeffizienten gleichmäßig → keiner wird exakt 0. **Lasso** setzt irrelevante Features komplett auf 0 → automatische Feature Selection!
+</div>
+
+---
+
+## Live-Demo: Training & Evaluation {.smaller}
+
+Das folgende Beispiel zeigt, wie man hochdimensionale Daten (50 Features) mit Ridge und Lasso bändigt:
+
+<div class="info-box">
+  🚀 **Live-Check:** Wir vergleichen die Vorhersagequalität ($R^2$-Score) auf Testdaten, die das Modell vorher nie gesehen hat.
+</div>
+
+```{python}
+import numpy as np
+from sklearn.linear_model import Ridge, Lasso
+from sklearn.model_selection import train_test_split
+from sklearn.datasets import make_regression
+
+# Datensatz generieren (100 Samples, 50 Features, davon nur 10 informativ)
+X, y = make_regression(n_samples=100, n_features=50, n_informative=10, noise=10.0, random_state=42)
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+# Ridge Modell trainieren und bewerten
+ridge_model = Ridge(alpha=1.0)
+ridge_model.fit(X_train, y_train)
+print(f"Ridge R²-Score (Testdaten): {ridge_model.score(X_test, y_test):.2f}")
+
+# Lasso Modell trainieren und bewerten
+lasso_model = Lasso(alpha=0.5)
+lasso_model.fit(X_train, y_train)
+print(f"Lasso R²-Score (Testdaten): {lasso_model.score(X_test, y_test):.2f}")
+print(f"Lasso Null-Features (Exakt 0): {np.sum(lasso_model.coef_ == 0)}")
+```
+
+---
+
+## Feature Selection durch Lasso {.smaller}
+
+```{python}
+#| echo: false
+#| fig-align: center
+np.random.seed(42)
+n_samples, n_features = 80, 20
+X = np.random.randn(n_samples, n_features)
+true_coefs = np.zeros(n_features)
+true_coefs[[0, 3, 7, 12]] = [4.0, -3.5, 2.5, -2.0]
+y = X @ true_coefs + np.random.normal(0, 0.3, n_samples)
+
+lasso = Lasso(alpha=0.15, max_iter=10000)
+lasso.fit(X, y)
+
+fig, axes = plt.subplots(1, 2, figsize=(14, 4.5))
+
+# Wahre Koeffizienten
+bar_colors_true = ["#34a853" if c != 0 else "#e0e0e0" for c in true_coefs]
+axes[0].bar(range(n_features), true_coefs, color=bar_colors_true, edgecolor="white", linewidth=0.5)
+axes[0].set_title("Wahre Koeffizienten", fontsize=14, fontweight="bold", color="#202124")
+axes[0].set_xlabel("Feature Index", fontsize=11)
+axes[0].set_ylabel("Koeffizient", fontsize=11)
+axes[0].axhline(y=0, color="#5f6368", linewidth=0.8, linestyle="--")
+
+# Lasso-geschätzte Koeffizienten
+bar_colors_lasso = ["#1a73e8" if abs(c) > 0.01 else "#e0e0e0" for c in lasso.coef_]
+axes[1].bar(range(n_features), lasso.coef_, color=bar_colors_lasso, edgecolor="white", linewidth=0.5)
+axes[1].set_title("Lasso-geschätzte Koeffizienten (α=0.15)", fontsize=14, fontweight="bold", color="#202124")
+axes[1].set_xlabel("Feature Index", fontsize=11)
+axes[1].set_ylabel("Koeffizient", fontsize=11)
+axes[1].axhline(y=0, color="#5f6368", linewidth=0.8, linestyle="--")
+
+plt.tight_layout()
+plt.show()
+```
+
+<div class="info-box">
+  🎯 Lasso erkennt die **4 relevanten Features** und setzt alle anderen auf 0. Perfekte automatische Feature Selection!
+</div>
+
+---
+
+## Zusammenfassung {.center}
+
+<br/>
+
+- **Zweck:** Verhindert Overfitting durch Bestrafung der Modellkomplexität.
+- **Ridge:** Schrumpft Koeffizienten (L2). Gut für korrelierte Features.
+- **Lasso:** Koeffizienten können null werden (L1). Eingebaute Feature Selection.
+- **Domänen:** Genetik, Marketing, überall wo `Features > Samples`.
+
+<br/><br/>
+<h3 style="text-align: center; color: var(--google-blue);">Vielen Dank!</h3>

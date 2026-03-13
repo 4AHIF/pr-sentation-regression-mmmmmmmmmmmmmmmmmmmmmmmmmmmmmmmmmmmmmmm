@@ -1,0 +1,50 @@
+---
+title: "Handout: Regularisierung in Machine Learning"
+subtitle: "Ridge (L2) & Lasso (L1) im Überblick"
+author: "Gruppe 4"
+date: "2026-03-13"
+format:
+  pdf:
+    toc: false
+    number-sections: true
+    colorlinks: true
+---
+
+# Was ist Regularisierung?
+Regularisierung ist eine Technik, um **Overfitting** zu vermeiden. Dabei wird die mathematische Zielfunktion (Loss-Funktion) um einen Bestrafungsterm (Penalty) erweitert, der große Koeffizienten "bestraft".
+
+# Die beiden Hauptmethoden
+
+## Ridge Regression (L2)
+*   **Bestrafung:** Quadrat der Koeffizienten ($\sum \beta^2$).
+*   **Effekt:** Schrumpft alle Koeffizienten gleichmäßig gegen Null.
+*   **Nutzen:** Stabilisiert das Modell bei korrelierten Merkmalen (Multikollinearität). Alle Merkmale bleiben im Modell.
+
+## Lasso Regression (L1)
+*   **Bestrafung:** Absoluter Betrag der Koeffizienten ($\sum |\beta|$).
+*   **Effekt:** Kann Koeffizienten exakt auf Null setzen.
+*   **Nutzen:** Automatische **Feature Selection**. Ideal bei hochdimensionalen Daten, wenn nur wenige Merkmale relevant sind.
+
+# Zusammenfassender Vergleich
+
+| Eigenschaft | Ridge (L2) | Lasso (L1) |
+| :--- | :--- | :--- |
+| **Bestrafung** | Quadratisch | Absolut |
+| **Koeffizienten** | Werden sehr klein | Können exakt 0 werden |
+| **Vorteil** | Stabilität | Merkmalsauswahl |
+| **Anwendung** | Viele schwache Effekte | Wenige starke Effekte |
+
+# Der Hyperparameter Alpha ($\alpha$)
+$\alpha$ steuert die Stärke der Regularisierung:
+*   $\alpha \approx 0$: Keine Regularisierung (Gefahr von Overfitting).
+*   $\alpha \rightarrow \infty$: Alle Koeffizienten werden 0 (Underfitting).
+*   **Optimales Alpha:** Wird meist mittels **Kreuzvalidierung (Cross-Validation)** ermittelt.
+
+# Scikit-Learn Demo
+```python
+from sklearn.linear_model import Ridge, Lasso
+# Training
+model = Ridge(alpha=1.0).fit(X_train, y_train)
+# Bewertung (R²-Score)
+score = model.score(X_test, y_test)
+```

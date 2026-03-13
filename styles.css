@@ -1,0 +1,254 @@
+/* Google DeepMind / Skills Google Inspired Theme */
+@import url('https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500&display=swap');
+
+:root {
+  --google-blue: #1a73e8;
+  --google-red: #ea4335;
+  --google-yellow: #fbbc04;
+  --google-green: #34a853;
+  --text-dark: #202124;
+  --text-muted: #5f6368;
+  --bg-light: #ffffff;
+  --bg-offwhite: #f8f9fa;
+  --font-family-sans-serif: 'Google Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-family-monospace: 'Roboto Mono', monospace;
+}
+
+body {
+  font-family: var(--font-family-sans-serif) !important;
+  color: var(--text-dark);
+  background-color: var(--bg-light);
+}
+
+.reveal .slides {
+  font-family: var(--font-family-sans-serif);
+}
+
+.reveal h1,
+.reveal h2,
+.reveal h3,
+.reveal h4,
+.reveal h5,
+.reveal h6 {
+  font-family: var(--font-family-sans-serif) !important;
+  font-weight: 500;
+  color: var(--text-dark);
+  letter-spacing: -0.02em;
+}
+
+.reveal h1 {
+  font-size: 3em;
+  font-weight: 700;
+  color: var(--google-blue);
+  line-height: 1.2;
+  margin-bottom: 0.5em;
+}
+
+.reveal h2 {
+  font-size: 2.2em;
+  color: var(--text-dark);
+  border-bottom: 2px solid var(--bg-offwhite);
+  padding-bottom: 0.3em;
+  margin-bottom: 1em;
+}
+
+.reveal h3 {
+  color: var(--text-muted);
+}
+
+/* Custom title slide */
+.reveal .title-slide {
+  text-align: left;
+}
+
+.reveal .title-slide h1 {
+  font-size: 3.5em;
+  font-weight: 700;
+  background: -webkit-linear-gradient(45deg, #4285F4, #34A853);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  /* For Safari */
+}
+
+.reveal .title-slide p.subtitle {
+  font-size: 2em;
+  color: var(--text-muted);
+  font-weight: 500;
+  margin-top: 0;
+}
+
+.reveal .title-slide p.author,
+.reveal .title-slide p.institute {
+  color: var(--text-muted);
+  font-size: 1.2em;
+  margin-top: 2em;
+}
+
+/* Code blocks */
+.reveal pre {
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1) !important;
+  border-radius: 8px !important;
+  background-color: var(--bg-offwhite) !important;
+  border: 1px solid #e0e0e0 !important;
+  font-family: var(--font-family-monospace) !important;
+}
+
+.reveal code {
+  font-family: var(--font-family-monospace) !important;
+  font-size: 0.75em !important;
+}
+
+/* Lists */
+.reveal ul {
+  list-style-type: none;
+}
+
+.reveal ul li {
+  position: relative;
+  padding-left: 1.5em;
+  margin-bottom: 0.8em;
+  line-height: 1.4;
+}
+
+.reveal ul li::before {
+  content: '•';
+  position: absolute;
+  left: 0;
+  color: var(--google-blue);
+  font-weight: bold;
+  font-size: 1.2em;
+}
+
+/* Base formatting */
+strong,
+b {
+  color: var(--google-blue);
+  font-weight: 500;
+}
+
+/* Info box component */
+.info-box {
+  background-color: #e8f0fe;
+  border-left: 4px solid var(--google-blue);
+  padding: 1.5em;
+  border-radius: 0 8px 8px 0;
+  margin: 1.5em 0;
+  font-size: 0.95em;
+  color: var(--text-dark);
+}
+
+/* Layout utilities */
+.flex-container {
+  display: flex;
+  gap: 30px;
+  align-items: center;
+  justify-content: center;
+  margin-top: 2em;
+}
+
+.flex-item {
+  flex: 1;
+  text-align: center;
+  padding: 2em;
+  background: var(--bg-offwhite);
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+.flex-item h3 {
+  color: var(--google-blue);
+  margin-top: 0;
+  font-size: 1.3em;
+}
+
+/* Footer / slide number */
+.reveal .slide-number {
+  color: var(--text-muted) !important;
+  background-color: transparent !important;
+  font-size: 0.6em !important;
+  font-family: var(--font-family-monospace) !important;
+}
+
+/* ── Smooth Transitions & Animations ── */
+
+/* Fade-in-up keyframe */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Animate slide content on enter */
+.reveal .slides section.present h2,
+.reveal .slides section.present h3 {
+  animation: fadeInUp 0.6s ease-out both;
+}
+
+.reveal .slides section.present p,
+.reveal .slides section.present .info-box {
+  animation: fadeInUp 0.6s ease-out 0.15s both;
+}
+
+.reveal .slides section.present ul {
+  animation: fadeInUp 0.6s ease-out 0.25s both;
+}
+
+.reveal .slides section.present pre {
+  animation: fadeInUp 0.6s ease-out 0.35s both;
+}
+
+/* Staggered list items */
+.reveal .slides section.present ul li:nth-child(1) {
+  animation: fadeInUp 0.5s ease-out 0.3s both;
+}
+
+.reveal .slides section.present ul li:nth-child(2) {
+  animation: fadeInUp 0.5s ease-out 0.45s both;
+}
+
+.reveal .slides section.present ul li:nth-child(3) {
+  animation: fadeInUp 0.5s ease-out 0.6s both;
+}
+
+.reveal .slides section.present ul li:nth-child(4) {
+  animation: fadeInUp 0.5s ease-out 0.75s both;
+}
+
+/* Smooth hover on flex items */
+.flex-item {
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.flex-item:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+/* Smooth hover on info-box */
+.info-box {
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.info-box:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(26, 115, 232, 0.15);
+}
+
+/* Code block hover glow */
+.reveal pre {
+  transition: box-shadow 0.3s ease, transform 0.3s ease;
+}
+
+.reveal pre:hover {
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15) !important;
+  transform: translateY(-2px);
+}
